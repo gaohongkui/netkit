@@ -1,0 +1,37 @@
+# 办公与内网直连规则（单点维护）
+# 说明：
+# 1. 此文件内的域名不仅会强制走 DIRECT 直连
+# 2. 构建脚本还会自动将其同步至：
+#    - Loon 插件 [Host]（强制使用系统 DNS 解析，保障公司 VPN / 内网解析正常）
+#    - Mihomo / Sub-Store 的 dns.fake-ip-filter 与 sniffer.skip-domain（防止 Fake-IP 劫持内网域名）
+
+# === 美团 / 三快 ===
+DOMAIN-SUFFIX,mt
+DOMAIN-SUFFIX,sankuai.com
+DOMAIN-SUFFIX,meituan.com
+DOMAIN-SUFFIX,meituan.net
+DOMAIN-SUFFIX,neixin.cn
+DOMAIN-SUFFIX,dianping.com
+DOMAIN-SUFFIX,dpfile.com
+
+# === 字节跳动 / 飞书 ===
+DOMAIN-SUFFIX,byted.org
+DOMAIN-SUFFIX,bytedance.net
+DOMAIN-SUFFIX,bytedance.com
+DOMAIN-SUFFIX,feishu.cn
+DOMAIN-SUFFIX,feishucdn.com
+DOMAIN-SUFFIX,larkoffice.com
+
+# === 腾讯 / 企业微信 ===
+DOMAIN-SUFFIX,oa.com
+DOMAIN-SUFFIX,woa.com
+DOMAIN-SUFFIX,tencent.com
+DOMAIN-SUFFIX,wecom.work
+DOMAIN-SUFFIX,work.weixin.qq.com
+
+# === 阿里巴巴 / 蚂蚁 / 钉钉 ===
+DOMAIN-SUFFIX,alibaba-inc.com
+DOMAIN-SUFFIX,antfin-inc.com
+DOMAIN-SUFFIX,aliyun-inc.com
+DOMAIN-SUFFIX,alibabacorp.com
+DOMAIN-SUFFIX,dingtalk.com

@@ -1,0 +1,348 @@
+/*!
+ * Netkit — Mihomo / Sub-Store 自适应个人分流叠加脚本
+ * 仓库: https://github.com/gaohongkui/netkit
+ *
+ * 适用环境（一套脚本双端通用）：
+ * 1. Sub-Store「文件管理 / 组合覆写」→「脚本操作」：排在 powerfullz / ACL4SSR 等任意底包脚本之后
+ * 2. Clash Verge Rev / Mihomo Party / FlClash / OpenClash：直接作为全局 JavaScript 覆写（Override）运行
+ *
+ * 可选链接参数（Sub-Store 脚本 URL 后追加 #key=value，日常切节点直接在客户端面板点选即可，无需传参）：
+ * - repo:   GitHub 仓库路径，默认 "gaohongkui/netkit"
+ * - branch: 分支名，默认 "main"
+ * - cdn:    规则拉取源，"raw"（默认，更新最快）| "jsdelivr"（国内免代理加速，有缓存延迟）| 自定义前缀如 "https://gh-proxy.com/"
+ * - ai:     「✦ 个人AI」默认指向的策略组（不传则自动嗅探美国组）
+ * - us:     「✦ 个人美区」默认指向的策略组（不传则自动嗅探美国组）
+ * - jp:     「✦ 个人日区」默认指向的策略组（不传则自动嗅探日本组）
+ */
+
+"use strict";
+
+// AUTO-GENERATED WORK-DIRECT-DOMAINS START
+const WORK_DIRECT_DOMAINS = [
+  "mt",
+  "sankuai.com",
+  "meituan.com",
+  "meituan.net",
+  "neixin.cn",
+  "dianping.com",
+  "dpfile.com",
+  "byted.org",
+  "bytedance.net",
+  "bytedance.com",
+  "feishu.cn",
+  "feishucdn.com",
+  "larkoffice.com",
+  "oa.com",
+  "woa.com",
+  "tencent.com",
+  "wecom.work",
+  "work.weixin.qq.com",
+  "alibaba-inc.com",
+  "antfin-inc.com",
+  "aliyun-inc.com",
+  "alibabacorp.com",
+  "dingtalk.com",
+];
+// AUTO-GENERATED WORK-DIRECT-DOMAINS END
+
+const REGION_PATTERNS = {
+  US: /美国|🇺🇸|\b(?:US|USA)\b|United\s*States|洛杉矶|硅谷|圣何塞|西雅图|波特兰|达拉斯|芝加哥|纽约/i,
+  JP: /日本|🇯🇵|\b(?:JP|JPN)\b|Japan|东京|大阪|埼玉|川日|泉日/i,
+  SG: /新加坡|🇸🇬|狮城|\b(?:SG|SGP)\b|Singapore/i,
+  TW: /台湾|🇹🇼|台北|新北|彰化|\b(?:TW|TWN)\b|Taiwan/i,
+  HK: /香港|🇭🇰|\b(?:HK|HKG)\b|Hong\s*Kong/i,
+  KR: /韩国|🇰🇷|首尔|\b(?:KR|KOR)\b|Korea/i,
+};
+
+const ANY_REGION_GROUP_RE =
+  /香港|台湾|澳门|新加坡|狮城|日本|韩国|美国|加拿大|英国|德国|法国|荷兰|俄罗斯|土耳其|阿根廷|印度|澳大利亚|澳洲|乌克兰|马来西亚|泰国|越南|菲律宾|巴西|智利|欧洲|亚太|🇭🇰|🇹🇼|🇲🇴|🇸🇬|🇯🇵|🇰🇷|🇺🇸|🇬🇧|🇩🇪|🇫🇷|🇷🇺|🇹🇷|🇦🇷|🇮🇳|🇦🇺|\b(?:HK|TW|SG|JP|KR|US|UK|DE|FR|RU|TR|AR|IN|AU)\b/i;
+
+const GENERAL_ENTRY_GROUP_RE =
+  /^(?:选择代理|节点选择|手动选择|手动切换|自动选择|自动测速|故障转移|低倍率.*|省流.*|全球节点|Proxy|PROXY|Auto|Fallback)$/i;
+
+const AI_GROUP_RE = /(?:^AI|AI\s*服务|OpenAI|ChatGPT|Claude)/i;
+
+const NODE_FILTERS = {
+  US: "(?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|\\b(?:US|USA|United States)(?:[-_ ]?\\d+)?\\b",
+  JP: "(?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|名古屋|\\b(?:JP|JPN|Japan)(?:[-_ ]?\\d+)?\\b",
+};
+
+const ICONS = {
+  AI: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png",
+  US: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png",
+  JP: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png",
+  SG: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png",
+  HK: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png",
+  DIRECT: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png",
+};
+
+function readArgs() {
+  try {
+    return typeof $arguments === "object" && $arguments !== null ? $arguments : {};
+  } catch {
+    return {};
+  }
+}
+
+function uniqueList(items) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items) {
+    if (item && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function buildRulesetUrl(fileName, args) {
+  const repo = args.repo || "gaohongkui/netkit";
+  const branch = args.branch || "main";
+  const cdn = (args.cdn || "raw").trim();
+
+  if (cdn === "jsdelivr") {
+    return `https://cdn.jsdelivr.net/gh/${repo}@${branch}/ruleset/${fileName}`;
+  }
+  if (cdn.startsWith("http://") || cdn.startsWith("https://")) {
+    const prefix = cdn.endsWith("/") ? cdn : `${cdn}/`;
+    return `${prefix}https://raw.githubusercontent.com/${repo}/${branch}/ruleset/${fileName}`;
+  }
+  return `https://raw.githubusercontent.com/${repo}/${branch}/ruleset/${fileName}`;
+}
+
+/**
+ * 三级自适应查找地区策略组：
+ * 1. 用户通过参数显式指定（若存在于当前配置）
+ * 2. 自动嗅探当前底包（兼容 powerfullz / ACL4SSR / Repcz 等）已有的对应地区策略组
+ * 3. 若底包没有任何地区策略组（例如裸机场订阅），利用 Mihomo include-all 自动合成一个
+ */
+function ensureRegionGroup(proxyGroups, regionKey, explicitName, fallbackAutoName, synthesizedGroups) {
+  const names = new Set(proxyGroups.map((g) => g && g.name).filter(Boolean));
+
+  if (explicitName && names.has(explicitName)) {
+    return explicitName;
+  }
+
+  const pattern = REGION_PATTERNS[regionKey];
+  if (pattern) {
+    // 优先匹配非业务命名的纯地区组（如「美国节点」「🇺🇸 美国节点」「US」）
+    const matched = proxyGroups.find(
+      (g) => g && g.name && !g.name.startsWith("✦ ") && pattern.test(g.name)
+    );
+    if (matched) {
+      return matched.name;
+    }
+  }
+
+  // 第三级兜底：裸订阅自动创建 url-test 地区组
+  if (!names.has(fallbackAutoName)) {
+    const created = {
+      name: fallbackAutoName,
+      type: "url-test",
+      "include-all": true,
+      filter: NODE_FILTERS[regionKey],
+      url: "https://www.gstatic.com/generate_204",
+      interval: 300,
+      tolerance: 50,
+      icon: ICONS[regionKey],
+    };
+    synthesizedGroups.push(created);
+  }
+  return fallbackAutoName;
+}
+
+function collectSwitchableCandidates(proxyGroups, synthesizedGroups) {
+  const allGroups = [...proxyGroups, ...synthesizedGroups].filter(
+    (g) => g && g.name && g.name !== "GLOBAL" && !g.name.startsWith("✦ ")
+  );
+
+  const entryGroups = allGroups
+    .filter((g) => GENERAL_ENTRY_GROUP_RE.test(g.name))
+    .map((g) => g.name);
+
+  const regionGroups = allGroups
+    .filter((g) => ANY_REGION_GROUP_RE.test(g.name))
+    .map((g) => g.name);
+
+  const aiGroups = allGroups
+    .filter((g) => AI_GROUP_RE.test(g.name))
+    .map((g) => g.name);
+
+  const curated = uniqueList([...regionGroups, ...entryGroups]);
+  if (curated.length >= 2) {
+    return { curated, aiGroups };
+  }
+
+  // 极端自定义模板兜底：保留全部非 GLOBAL 策略组
+  return {
+    curated: uniqueList(allGroups.map((g) => g.name)),
+    aiGroups,
+  };
+}
+
+function injectWorkDirectDnsProtection(config) {
+  if (!WORK_DIRECT_DOMAINS.length) return;
+
+  // 1. 注入 dns.fake-ip-filter，防止 Fake-IP 劫持公司内网与办公域名
+  if (config.dns && typeof config.dns === "object") {
+    const existingFilter = Array.isArray(config.dns["fake-ip-filter"])
+      ? config.dns["fake-ip-filter"]
+      : [];
+    const workWildcards = [];
+    for (const domain of WORK_DIRECT_DOMAINS) {
+      workWildcards.push(`+.${domain}`);
+    }
+    config.dns["fake-ip-filter"] = uniqueList([...workWildcards, ...existingFilter]);
+  }
+
+  // 2. 注入 sniffer.skip-domain，避免嗅探干扰企业内网长连接/专有协议
+  if (config.sniffer && typeof config.sniffer === "object") {
+    const existingSkip = Array.isArray(config.sniffer["skip-domain"])
+      ? config.sniffer["skip-domain"]
+      : [];
+    const skipEntries = WORK_DIRECT_DOMAINS.map((domain) => `+.${domain}`);
+    config.sniffer["skip-domain"] = uniqueList([...existingSkip, ...skipEntries]);
+  }
+}
+
+function main(config) {
+  if (!config || typeof config !== "object") {
+    return config;
+  }
+
+  const args = readArgs();
+  const proxyGroups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
+  const synthesizedGroups = [];
+
+  // 幂等清理：若重复执行脚本，先移除旧的同名注入项
+  const netkitGroupNames = new Set(["✦ 个人AI", "✦ 个人美区", "✦ 个人日区", "✦ 个人直连"]);
+  const baseGroups = proxyGroups.filter((g) => g && !netkitGroupNames.has(g.name));
+
+  // 自适应探测默认地区组
+  const defaultUS = ensureRegionGroup(baseGroups, "US", args.us, "🇺🇸 美国自动", synthesizedGroups);
+  const defaultJP = ensureRegionGroup(baseGroups, "JP", args.jp, "🇯🇵 日本自动", synthesizedGroups);
+  const defaultAI =
+    args.ai && baseGroups.some((g) => g && g.name === args.ai) ? args.ai : defaultUS;
+
+  const { curated, aiGroups } = collectSwitchableCandidates(baseGroups, synthesizedGroups);
+
+  // 构建 4 个面板可一键切换的个人策略组（第一位即为默认生效策略）
+  const personalGroups = [
+    {
+      name: "✦ 个人AI",
+      type: "select",
+      icon: ICONS.AI,
+      proxies: uniqueList([defaultAI, ...aiGroups, ...curated, "DIRECT"]),
+    },
+    {
+      name: "✦ 个人美区",
+      type: "select",
+      icon: ICONS.US,
+      proxies: uniqueList([defaultUS, ...curated, "DIRECT"]),
+    },
+    {
+      name: "✦ 个人日区",
+      type: "select",
+      icon: ICONS.JP,
+      proxies: uniqueList([defaultJP, ...curated, "DIRECT"]),
+    },
+    {
+      name: "✦ 个人直连",
+      type: "select",
+      icon: ICONS.DIRECT,
+      proxies: uniqueList(["DIRECT", ...curated]),
+    },
+  ];
+
+  // 插入位置：紧跟在主入口组（如「选择代理」/「手动选择」）之后，打开 OpenClash / Mihomo 面板首屏即可点选
+  let insertGroupIdx = 0;
+  for (let i = 0; i < Math.min(baseGroups.length, 3); i++) {
+    if (/选择代理|节点选择|手动选择|Proxy/i.test(baseGroups[i].name || "")) {
+      insertGroupIdx = i + 1;
+    }
+  }
+
+  const mergedGroups = [
+    ...baseGroups.slice(0, insertGroupIdx),
+    ...personalGroups,
+    ...baseGroups.slice(insertGroupIdx),
+    ...synthesizedGroups,
+  ];
+
+  // 若存在 GLOBAL 组，同步把个人分组挂进去
+  const globalGroup = mergedGroups.find((g) => g && g.name === "GLOBAL" && Array.isArray(g.proxies));
+  if (globalGroup) {
+    globalGroup.proxies = uniqueList([
+      ...personalGroups.map((g) => g.name),
+      ...globalGroup.proxies,
+      ...synthesizedGroups.map((g) => g.name),
+    ]);
+  }
+
+  config["proxy-groups"] = mergedGroups;
+
+  // 注入 rule-providers（Mihomo 原生支持 format: text 直接读取无策略 .list）
+  config["rule-providers"] = config["rule-providers"] || {};
+  const providerDefs = [
+    { key: "netkit-work-direct", file: "work-direct.list" },
+    { key: "netkit-direct", file: "direct.list" },
+    { key: "netkit-ai", file: "ai.list" },
+    { key: "netkit-us", file: "us.list" },
+    { key: "netkit-jp", file: "jp.list" },
+  ];
+
+  for (const { key, file } of providerDefs) {
+    config["rule-providers"][key] = {
+      type: "http",
+      behavior: "classical",
+      format: "text",
+      interval: 3600,
+      url: buildRulesetUrl(file, args),
+      path: `./ruleset/${key}.list`,
+    };
+  }
+
+  // 注入置顶分流规则（排在私有网络与去广告之后、所有公共 GEOSITE/GFWList 之前）
+  const rawRules = Array.isArray(config.rules) ? config.rules : [];
+  const cleanedRules = rawRules.filter(
+    (r) => typeof r === "string" && !r.includes(",netkit-")
+  );
+
+  const injectedRules = [
+    "RULE-SET,netkit-work-direct,DIRECT",
+    "RULE-SET,netkit-direct,✦ 个人直连",
+    "RULE-SET,netkit-ai,✦ 个人AI",
+    "RULE-SET,netkit-us,✦ 个人美区",
+    "RULE-SET,netkit-jp,✦ 个人日区",
+  ];
+
+  let insertRuleIdx = 0;
+  for (let i = 0; i < Math.min(cleanedRules.length, 8); i++) {
+    const line = cleanedRules[i];
+    if (
+      line.includes("GEOIP,private") ||
+      line.includes("REJECT") ||
+      line.includes("广告") ||
+      line.includes("ADBlock")
+    ) {
+      insertRuleIdx = i + 1;
+    }
+  }
+
+  config.rules = [
+    ...cleanedRules.slice(0, insertRuleIdx),
+    ...injectedRules,
+    ...cleanedRules.slice(insertRuleIdx),
+  ];
+
+  // 同步办公内网域名的 Fake-IP 豁免与嗅探跳过
+  injectWorkDirectDnsProtection(config);
+
+  return config;
+}
+
+globalThis.main = main;
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { main };
+}

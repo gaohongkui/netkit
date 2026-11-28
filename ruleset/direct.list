@@ -1,0 +1,5 @@
+# 个人补充直连规则（防公共规则误伤、本地服务等）
+# 格式：仅写规则类型与匹配值，末尾不要写策略名
+
+DOMAIN-SUFFIX,home.arpa
+DOMAIN-SUFFIX,local

@@ -1,0 +1,152 @@
+# Netkit — 独立版 Mihomo 全局扩展覆写配置（自动生成，勿手改）
+# 适用场景：不经过 Sub-Store，直接在 Clash Verge Rev / Mihomo Party / FlClash 中挂载任意原始机场订阅时使用。
+# （注：若使用 Sub-Store 或支持 JS 覆写的客户端，优先推荐使用 substore/mihomo-patch.js，可自动融合现有底包分组）
+
+prepend-proxy-groups:
+  - name: "✦ 个人AI"
+    type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png"
+    proxies:
+      - "🇺🇸 美国自动"
+      - "🇸🇬 新加坡自动"
+      - "🇯🇵 日本自动"
+      - "🇭🇰 香港自动"
+      - DIRECT
+
+  - name: "✦ 个人美区"
+    type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png"
+    proxies:
+      - "🇺🇸 美国自动"
+      - "🇸🇬 新加坡自动"
+      - "🇯🇵 日本自动"
+      - "🇭🇰 香港自动"
+      - DIRECT
+
+  - name: "✦ 个人日区"
+    type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
+    proxies:
+      - "🇯🇵 日本自动"
+      - "🇺🇸 美国自动"
+      - "🇸🇬 新加坡自动"
+      - "🇭🇰 香港自动"
+      - DIRECT
+
+  - name: "✦ 个人直连"
+    type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png"
+    proxies:
+      - DIRECT
+      - "🇭🇰 香港自动"
+      - "🇺🇸 美国自动"
+
+  - name: "🇺🇸 美国自动"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png"
+    include-all: true
+    filter: "(?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|\\b(?:US|USA|United States)(?:[-_ ]?\\d+)?\\b"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇯🇵 日本自动"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png"
+    include-all: true
+    filter: "(?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|名古屋|\\b(?:JP|JPN|Japan)(?:[-_ ]?\\d+)?\\b"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇸🇬 新加坡自动"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png"
+    include-all: true
+    filter: "(?i)🇸🇬|新加坡|狮城|\\b(?:SG|SGP|Singapore)(?:[-_ ]?\\d+)?\\b"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇭🇰 香港自动"
+    type: url-test
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
+    include-all: true
+    filter: "(?i)🇭🇰|香港|\\b(?:HK|HKG|Hong Kong)(?:[-_ ]?\\d+)?\\b"
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+prepend-rules:
+  - RULE-SET,netkit-work-direct,DIRECT
+  - RULE-SET,netkit-direct,✦ 个人直连
+  - RULE-SET,netkit-ai,✦ 个人AI
+  - RULE-SET,netkit-us,✦ 个人美区
+  - RULE-SET,netkit-jp,✦ 个人日区
+
+rule-providers:
+  netkit-work-direct:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "https://raw.githubusercontent.com/gaohongkui/netkit/main/ruleset/work-direct.list"
+    path: ./ruleset/netkit-work-direct.list
+
+  netkit-direct:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "https://raw.githubusercontent.com/gaohongkui/netkit/main/ruleset/direct.list"
+    path: ./ruleset/netkit-direct.list
+
+  netkit-ai:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "https://raw.githubusercontent.com/gaohongkui/netkit/main/ruleset/ai.list"
+    path: ./ruleset/netkit-ai.list
+
+  netkit-us:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "https://raw.githubusercontent.com/gaohongkui/netkit/main/ruleset/us.list"
+    path: ./ruleset/netkit-us.list
+
+  netkit-jp:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "https://raw.githubusercontent.com/gaohongkui/netkit/main/ruleset/jp.list"
+    path: ./ruleset/netkit-jp.list
+
+dns:
+  fake-ip-filter+:
+    - "+.mt"
+    - "+.sankuai.com"
+    - "+.meituan.com"
+    - "+.meituan.net"
+    - "+.neixin.cn"
+    - "+.dianping.com"
+    - "+.dpfile.com"
+    - "+.byted.org"
+    - "+.bytedance.net"
+    - "+.bytedance.com"
+    - "+.feishu.cn"
+    - "+.feishucdn.com"
+    - "+.larkoffice.com"
+    - "+.oa.com"
+    - "+.woa.com"
+    - "+.tencent.com"
+    - "+.wecom.work"
+    - "+.work.weixin.qq.com"
+    - "+.alibaba-inc.com"
+    - "+.antfin-inc.com"
+    - "+.aliyun-inc.com"
+    - "+.alibabacorp.com"
+    - "+.dingtalk.com"

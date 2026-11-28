@@ -1,0 +1,9 @@
+#!name=Netkit - 个人补充直连
+#!desc=防公共规则误伤与个人自定义直连规则（自动同步自 GitHub，建议在 Loon 插件页开启置顶）
+#!author=gaohongkui
+#!homepage=https://github.com/gaohongkui/netkit
+#!icon=https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png
+
+[Rule]
+DOMAIN-SUFFIX, home.arpa, DIRECT
+DOMAIN-SUFFIX, local, DIRECT

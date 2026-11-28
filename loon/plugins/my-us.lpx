@@ -1,0 +1,10 @@
+#!name=Netkit - 个人美区分流
+#!desc=个人锁美区网站分流。安装后请在插件详情页为 PROXY 选择美国策略组（如「美国自动场景」）并开启置顶
+#!author=gaohongkui
+#!homepage=https://github.com/gaohongkui/netkit
+#!icon=https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
+
+[Rule]
+DOMAIN-SUFFIX, arc.net, PROXY
+DOMAIN-SUFFIX, thebrowser.company, PROXY
+DOMAIN-SUFFIX, diabrowser.com, PROXY

@@ -1,0 +1,6 @@
+# 个人锁美区规则桶（零散长尾美区网站往这里塞）
+# 默认归入「✦ 个人美区」
+
+DOMAIN-SUFFIX,arc.net
+DOMAIN-SUFFIX,thebrowser.company
+DOMAIN-SUFFIX,diabrowser.com

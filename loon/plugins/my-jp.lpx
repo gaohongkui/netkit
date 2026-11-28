@@ -1,0 +1,8 @@
+#!name=Netkit - 个人日区分流
+#!desc=个人锁日区网站分流。安装后请在插件详情页为 PROXY 选择日本策略组（如「日本自动场景」）并开启置顶
+#!author=gaohongkui
+#!homepage=https://github.com/gaohongkui/netkit
+#!icon=https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
+
+[Rule]
+DOMAIN-SUFFIX, muse.ai, PROXY

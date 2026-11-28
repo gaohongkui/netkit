@@ -1,0 +1,27 @@
+# 个人 AI 与效率生产力分流规则
+# 默认归入「✦ 个人AI」（Mihomo 面板可随时一键切换至美国/新加坡/日本等；Loon 插件页可下拉选策略组）
+
+# === Notion ===
+DOMAIN-SUFFIX,notion.com
+DOMAIN-SUFFIX,notion.so
+DOMAIN-SUFFIX,notion-static.com
+DOMAIN-SUFFIX,notion.site
+DOMAIN-SUFFIX,makenotion.com
+
+# === Claude / Anthropic ===
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,anthropic.com
+DOMAIN-SUFFIX,claudeusercontent.com
+
+# === OpenAI / ChatGPT ===
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+
+# === AI 搜索与编程工具 ===
+DOMAIN-SUFFIX,perplexity.ai
+DOMAIN-SUFFIX,pplx.ai
+DOMAIN-SUFFIX,cursor.com
+DOMAIN-SUFFIX,cursor.sh
+DOMAIN-SUFFIX,cursorapi.com

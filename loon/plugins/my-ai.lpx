@@ -1,0 +1,24 @@
+#!name=Netkit - 个人 AI 与生产力
+#!desc=Notion / Claude / ChatGPT / Cursor 等效率工具分流。安装后请在插件详情页为 PROXY 选择目标策略组（如「美国自动场景」）并开启置顶
+#!author=gaohongkui
+#!homepage=https://github.com/gaohongkui/netkit
+#!icon=https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png
+
+[Rule]
+DOMAIN-SUFFIX, notion.com, PROXY
+DOMAIN-SUFFIX, notion.so, PROXY
+DOMAIN-SUFFIX, notion-static.com, PROXY
+DOMAIN-SUFFIX, notion.site, PROXY
+DOMAIN-SUFFIX, makenotion.com, PROXY
+DOMAIN-SUFFIX, claude.ai, PROXY
+DOMAIN-SUFFIX, anthropic.com, PROXY
+DOMAIN-SUFFIX, claudeusercontent.com, PROXY
+DOMAIN-SUFFIX, openai.com, PROXY
+DOMAIN-SUFFIX, chatgpt.com, PROXY
+DOMAIN-SUFFIX, oaistatic.com, PROXY
+DOMAIN-SUFFIX, oaiusercontent.com, PROXY
+DOMAIN-SUFFIX, perplexity.ai, PROXY
+DOMAIN-SUFFIX, pplx.ai, PROXY
+DOMAIN-SUFFIX, cursor.com, PROXY
+DOMAIN-SUFFIX, cursor.sh, PROXY
+DOMAIN-SUFFIX, cursorapi.com, PROXY
