@@ -13,6 +13,7 @@
  * - ai:     「✦ 个人AI」默认指向的策略组（不传则自动嗅探美国组）
  * - us:     「✦ 个人美区」默认指向的策略组（不传则自动嗅探美国组）
  * - jp:     「✦ 个人日区」默认指向的策略组（不传则自动嗅探日本组）
+ * - hk:     「✦ 个人港区」默认指向的策略组（不传则自动嗅探香港组）
  */
 
 "use strict";
@@ -65,6 +66,7 @@ const AI_GROUP_RE = /(?:^AI|AI\s*服务|OpenAI|ChatGPT|Claude)/i;
 const NODE_FILTERS = {
   US: "(?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|纽约|\\b(?:US|USA|United States)(?:[-_ ]?\\d+)?\\b",
   JP: "(?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|名古屋|\\b(?:JP|JPN|Japan)(?:[-_ ]?\\d+)?\\b",
+  HK: "(?i)🇭🇰|香港|\\b(?:HK|HKG|Hong Kong)(?:[-_ ]?\\d+)?\\b",
 };
 
 const ICONS = {
@@ -216,18 +218,19 @@ function main(config) {
   const synthesizedGroups = [];
 
   // 幂等清理：若重复执行脚本，先移除旧的同名注入项
-  const netkitGroupNames = new Set(["✦ 个人AI", "✦ 个人美区", "✦ 个人日区", "✦ 个人直连"]);
+  const netkitGroupNames = new Set(["✦ 个人AI", "✦ 个人美区", "✦ 个人日区", "✦ 个人港区", "✦ 个人直连"]);
   const baseGroups = proxyGroups.filter((g) => g && !netkitGroupNames.has(g.name));
 
   // 自适应探测默认地区组
   const defaultUS = ensureRegionGroup(baseGroups, "US", args.us, "🇺🇸 美国自动", synthesizedGroups);
   const defaultJP = ensureRegionGroup(baseGroups, "JP", args.jp, "🇯🇵 日本自动", synthesizedGroups);
+  const defaultHK = ensureRegionGroup(baseGroups, "HK", args.hk, "🇭🇰 香港自动", synthesizedGroups);
   const defaultAI =
     args.ai && baseGroups.some((g) => g && g.name === args.ai) ? args.ai : defaultUS;
 
   const { curated, aiGroups } = collectSwitchableCandidates(baseGroups, synthesizedGroups);
 
-  // 构建 4 个面板可一键切换的个人策略组（第一位即为默认生效策略）
+  // 构建 5 个面板可一键切换的个人策略组（第一位即为默认生效策略）
   const personalGroups = [
     {
       name: "✦ 个人AI",
@@ -246,6 +249,12 @@ function main(config) {
       type: "select",
       icon: ICONS.JP,
       proxies: uniqueList([defaultJP, ...curated, "DIRECT"]),
+    },
+    {
+      name: "✦ 个人港区",
+      type: "select",
+      icon: ICONS.HK,
+      proxies: uniqueList([defaultHK, ...curated, "DIRECT"]),
     },
     {
       name: "✦ 个人直连",
@@ -290,6 +299,7 @@ function main(config) {
     { key: "netkit-ai", file: "ai.list" },
     { key: "netkit-us", file: "us.list" },
     { key: "netkit-jp", file: "jp.list" },
+    { key: "netkit-hk", file: "hk.list" },
   ];
 
   for (const { key, file } of providerDefs) {
@@ -315,6 +325,7 @@ function main(config) {
     "RULE-SET,netkit-ai,✦ 个人AI",
     "RULE-SET,netkit-us,✦ 个人美区",
     "RULE-SET,netkit-jp,✦ 个人日区",
+    "RULE-SET,netkit-hk,✦ 个人港区",
   ];
 
   let insertRuleIdx = 0;

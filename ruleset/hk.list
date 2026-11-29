@@ -1,0 +1,6 @@
+# 个人锁港区规则桶（零散长尾港区网站往这里塞）
+# 默认归入「✦ 个人港区」
+
+# === Orca ===
+DOMAIN-SUFFIX,orca.dev
+DOMAIN-SUFFIX,onorca.dev

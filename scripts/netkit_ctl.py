@@ -31,7 +31,22 @@ BUCKET_ALIASES = {
     "direct": "direct.list",
     "ai": "ai.list",
     "us": "us.list",
+    "usa": "us.list",
+    "美": "us.list",
+    "美区": "us.list",
+    "美国": "us.list",
     "jp": "jp.list",
+    "japan": "jp.list",
+    "日": "jp.list",
+    "日区": "jp.list",
+    "日本": "jp.list",
+    "hk": "hk.list",
+    "hkg": "hk.list",
+    "hongkong": "hk.list",
+    "hong-kong": "hk.list",
+    "港": "hk.list",
+    "港区": "hk.list",
+    "香港": "hk.list",
 }
 
 ALLOWED_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6"}
@@ -280,7 +295,7 @@ def main() -> int:
     p_search.add_argument("keyword", help="域名或关键字")
 
     p_add = sub.add_parser("add", help="向指定分流桶新增一条或多条规则（支持直接传 URL/域名）")
-    p_add.add_argument("bucket", help="目标桶名称: work / direct / ai / us / jp")
+    p_add.add_argument("bucket", help="目标桶名称: work / direct / ai / us / jp / hk")
     p_add.add_argument("targets", nargs="+", help="URL、域名、CIDR 或显式 TYPE,VALUE")
     p_add.add_argument("-c", "--comment", help="可选分组注释标题（如 'Gemini'）")
     p_add.add_argument("--move", dest="move_if_exists", action="store_true", help="若已在其他桶存在则自动迁移")
@@ -288,7 +303,7 @@ def main() -> int:
 
     p_move = sub.add_parser("move", help="将规则从其他桶迁移到目标桶")
     p_move.add_argument("targets", nargs="+", help="要迁移的域名或规则")
-    p_move.add_argument("--to", dest="bucket", required=True, help="目标桶名称: work / direct / ai / us / jp")
+    p_move.add_argument("--to", dest="bucket", required=True, help="目标桶名称: work / direct / ai / us / jp / hk")
     p_move.add_argument("--no-build", action="store_true", help="仅改 .list，暂不运行 build.py")
 
     p_rm = sub.add_parser("remove", help="从所有分流桶中删除匹配规则")

@@ -18,6 +18,7 @@
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png" width="28" /> | [`ruleset/ai.list`](ruleset/ai.list) | **`✦ 个人AI`** | [`my-ai.lpx`](loon/plugins/my-ai.lpx) | Notion / Claude / ChatGPT / Cursor 等效率工具（默认美区，可面板一键切新加坡/日本） |
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png" width="28" /> | [`ruleset/us.list`](ruleset/us.list) | **`✦ 个人美区`** | [`my-us.lpx`](loon/plugins/my-us.lpx) | 零散锁美区长尾网站桶（如 `arc.net`） |
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png" width="28" /> | [`ruleset/jp.list`](ruleset/jp.list) | **`✦ 个人日区`** | [`my-jp.lpx`](loon/plugins/my-jp.lpx) | 零散锁日区长尾网站桶（如 `muse.ai`） |
+| <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png" width="28" /> | [`ruleset/hk.list`](ruleset/hk.list) | **`✦ 个人港区`** | [`my-hk.lpx`](loon/plugins/my-hk.lpx) | 零散锁港区长尾网站桶（如 `orca.dev`） |
 
 ---
 
@@ -30,7 +31,8 @@ netkit/
 │   ├── direct.list           # 个人补充直连规则
 │   ├── ai.list               # AI 与生产力工具规则
 │   ├── us.list               # 个人美区长尾桶
-│   └── jp.list               # 个人日区长尾桶
+│   ├── jp.list               # 个人日区长尾桶
+│   └── hk.list               # 个人港区长尾桶
 ├── loon/
 │   ├── plugins/              # 🤖 GitHub Actions 自动编译生成的 .lpx 插件（勿手改）
 │   └── custom/               # ✍️ 手写的独立 Loon 插件（Rewrite / MITM / 去广告等）
@@ -69,15 +71,15 @@ netkit/
 4. 保存后，在 OpenClash 或 Windows Mihomo 客户端里点一次「更新订阅」即可。
 
 #### 日常如何切换规则对应的地区？
-**无需再进 Sub-Store！** 打开你的 OpenClash 控制面板（Metacubexd / Zashboard / Yacd）或桌面客户端，首屏会自动出现带图标的 **`✦ 个人AI`**、**`✦ 个人美区`**、**`✦ 个人日区`**、**`✦ 个人直连`**：
-- 默认第一顺位已经自动选好了对应的 `美国节点` / `日本节点` / `DIRECT`，平时完全不用管。
+**无需再进 Sub-Store！** 打开你的 OpenClash 控制面板（Metacubexd / Zashboard / Yacd）或桌面客户端，首屏会自动出现带图标的 **`✦ 个人AI`**、**`✦ 个人美区`**、**`✦ 个人日区`**、**`✦ 个人港区`**、**`✦ 个人直连`**：
+- 默认第一顺位已经自动选好了对应的 `美国节点` / `日本节点` / `香港节点` / `DIRECT`，平时完全不用管。
 - 想临时把 AI 规则切到新加坡？直接在面板点 **`✦ 个人AI`** → 选 **`新加坡节点`**，1 秒生效，重启也会自动记忆选择。
 
 #### 高级可选参数（一般无需配置）：
 如需自定义拉取源或默认分组，可在 Sub-Store 脚本 URL 末尾追加 `#key=value`：
 - `#cdn=jsdelivr`：让 Mihomo 拉取 `ruleset/*.list` 时也走 jsDelivr 加速。
 - `#cdn=https://gh-proxy.com/`：使用自定义 GitHub 加速前缀。
-- `#ai=AI服务&us=美国节点&jp=日本节点`：显式覆盖默认首位的策略组名称。
+- `#ai=AI服务&us=美国节点&jp=日本节点&hk=香港节点`：显式覆盖默认首位的策略组名称。
 
 ---
 
@@ -103,6 +105,7 @@ netkit/
 | **个人 AI 与生产力** | `https://raw.githubusercontent.com/gaohongkui/netkit/main/loon/plugins/my-ai.lpx` | 策略下拉选 **`美国自动场景`** + 开启 **「置顶」** |
 | **个人美区分流** | `https://raw.githubusercontent.com/gaohongkui/netkit/main/loon/plugins/my-us.lpx` | 策略下拉选 **`美国自动场景`** + 开启 **「置顶」** |
 | **个人日区分流** | `https://raw.githubusercontent.com/gaohongkui/netkit/main/loon/plugins/my-jp.lpx` | 策略下拉选 **`日本自动场景`** + 开启 **「置顶」** |
+| **个人港区分流** | `https://raw.githubusercontent.com/gaohongkui/netkit/main/loon/plugins/my-hk.lpx` | 策略下拉选 **`香港自动场景`** + 开启 **「置顶」** |
 
 > **清理旧规则**：安装完上述插件后，建议打开 Loon 配置文件，将以前在 `[Rule]` 和 `[Host]` 里手写的 `muse.ai`、`arc.net`、`sankuai.com`、`mt` 等零散条目删掉，避免手写规则优先级高于或干扰插件管理。
 
@@ -176,7 +179,7 @@ python3 scripts/build.py
    - 公司内网 / OA / 飞书 / 企微等依赖内网 DNS 或企业 VPN 的域名必须放 `work-direct.list`——因为 Fake-IP 模式下如果不加入 `fake-ip-filter`，浏览器拿到 `198.18.x.x` 虚拟 IP 后会导致企业 VPN 路由或内网直连失败。
 6. **以后更换第三方底包（抛弃 `iKeLee` 或 `powerfullz`）怎么办？**  
    - **Mihomo / Sub-Store 端**：**零操作**。`mihomo-patch.js` 内置三级嗅探，换 `ACL4SSR` 或裸机场订阅都会自动识别并绑定对应地区组。  
-   - **Loon 端**：**零代码改动**。换完新底包后，点进 `my-ai` / `my-us` / `my-jp` 三个插件详情页，在右上角下拉框重新选一下新底包里的美/日策略组即可。
+   - **Loon 端**：**零代码改动**。换完新底包后，点进 `my-ai` / `my-us` / `my-jp` / `my-hk` 四个插件详情页，在右上角下拉框重新选一下新底包里的美/日/港策略组即可。
 7. **Raw 链接与 jsDelivr 缓存说明**  
    - `raw.githubusercontent.com` 在推送后 1~3 分钟内更新，有代理环境下优先使用。  
    - 若使用 `cdn.jsdelivr.net` 且希望改完规则立刻生效，可访问一次 `https://purge.jsdelivr.net/gh/gaohongkui/netkit@main/ruleset/你的文件名.list` 手动清除 CDN 缓存。

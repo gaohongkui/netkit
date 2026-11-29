@@ -78,6 +78,15 @@ PLUGIN_SPECS = [
         "policy": "PROXY",
         "emit_system_host": False,
     },
+    {
+        "source": "hk.list",
+        "output": "my-hk.lpx",
+        "name": "Netkit - 个人港区分流",
+        "desc": "个人锁港区网站分流。安装后请在插件详情页为 PROXY 选择香港策略组（如「香港自动场景」）并开启置顶",
+        "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png",
+        "policy": "PROXY",
+        "emit_system_host": False,
+    },
 ]
 
 
@@ -244,6 +253,16 @@ prepend-proxy-groups:
       - "🇭🇰 香港自动"
       - DIRECT
 
+  - name: "✦ 个人港区"
+    type: select
+    icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png"
+    proxies:
+      - "🇭🇰 香港自动"
+      - "🇺🇸 美国自动"
+      - "🇸🇬 新加坡自动"
+      - "🇯🇵 日本自动"
+      - DIRECT
+
   - name: "✦ 个人直连"
     type: select
     icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png"
@@ -294,6 +313,7 @@ prepend-rules:
   - RULE-SET,netkit-ai,✦ 个人AI
   - RULE-SET,netkit-us,✦ 个人美区
   - RULE-SET,netkit-jp,✦ 个人日区
+  - RULE-SET,netkit-hk,✦ 个人港区
 
 rule-providers:
   netkit-work-direct:
@@ -335,6 +355,14 @@ rule-providers:
     interval: 3600
     url: "{base_url}/jp.list"
     path: ./ruleset/netkit-jp.list
+
+  netkit-hk:
+    type: http
+    behavior: classical
+    format: text
+    interval: 3600
+    url: "{base_url}/hk.list"
+    path: ./ruleset/netkit-hk.list
 
 dns:
   fake-ip-filter+:

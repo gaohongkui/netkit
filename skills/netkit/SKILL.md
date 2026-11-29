@@ -3,7 +3,7 @@ name: netkit
 description: >-
   维护个人跨平台网络分流与插件仓库 gaohongkui/netkit（统一覆盖 Loon、Mihomo/Clash.Meta、OpenClash、Sub-Store）。
   支持通过自然语言增删查迁分流规则（自动补全产品关联域名、内网 DNS/Fake-IP 豁免联动）、新增地区/场景分流桶、编写自定义 Loon 插件（.lpx）与 Mihomo/Sub-Store 覆写脚本，并同步推送至 GitHub。
-  当用户提到“netkit”、“加分流规则”、“让某网站/App 走美国/日本/新加坡/直连/AI组”、“加内网直连”、“防 Fake-IP 劫持”、“写个 Loon 插件”、“修改代理规则”时立即激活。
+  当用户提到“netkit”、“加分流规则”、“让某网站/App 走美国/日本/香港/新加坡/直连/AI组”、“加内网直连”、“防 Fake-IP 劫持”、“写个 Loon 插件”、“修改代理规则”时立即激活。
   Use when managing routing rules, Loon plugins, or Mihomo/Sub-Store overrides in the gaohongkui/netkit repository.
 license: MIT
 compatibility: 需要 git、python3 与 gh CLI（无本地克隆时自动通过 gh 克隆或操作远端仓库）。
@@ -34,7 +34,7 @@ allowed-tools: Read Write Edit Bash
 3. **仅限 5 种跨端 100% 兼容类型**：`DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-KEYWORD`、`IP-CIDR`、`IP-CIDR6`，注释统一用 `#`。遇到单端专属规则（如 URL Rewrite、MITM、端口规则 `DEST-PORT` vs `DST-PORT`），放到 `loon/custom/` 或 `substore/`，绝不混入 `ruleset/*.list`。
 4. **公开仓库隐私红线**：`gaohongkui/netkit` 为 **Public 公开仓库**。严禁提交任何机场订阅链接、节点密码、Token、真实内网 IP、MITM 私钥（`ca-p12` / `ca-passphrase`）或私有凭据。
 
-## 三、五大默认分流桶判别准则
+## 三、六大默认分流桶判别准则
 
 用户用自然语言提需求时，按以下准则选桶：
 
@@ -45,6 +45,7 @@ allowed-tools: Read Write Edit Bash
 | `ai` | `ruleset/ai.list` | **AI 与效率生产力工具**（Notion、Claude、ChatGPT、Gemini、Cursor、Perplexity 等）。Mihomo 端对应 `✦ 个人AI` 面板组，方便用户一键整体切地区。 |
 | `us` | `ruleset/us.list` | **锁美区长尾桶**（零散需要固定走美国节点的网站/App）。 |
 | `jp` | `ruleset/jp.list` | **锁日区长尾桶**（零散需要固定走日本节点的网站/App）。 |
+| `hk` | `ruleset/hk.list` | **锁港区长尾桶**（零散需要固定走香港节点的网站/App，如 `orca.dev`）。 |
 
 ## 四、标准操作流程（SOP）
 
@@ -59,7 +60,7 @@ allowed-tools: Read Write Edit Bash
    python3 scripts/netkit_ctl.py search <keyword>
 
    # 新增规则（支持直接传 URL、域名或显式 TYPE,VALUE；加 --move 可自动从旧桶迁移）
-   python3 scripts/netkit_ctl.py add <work|direct|ai|us|jp> <domain1> [domain2 ...] -c "产品注释名" --move
+   python3 scripts/netkit_ctl.py add <work|direct|ai|us|jp|hk> <domain1> [domain2 ...] -c "产品注释名" --move
 
    # 删除规则
    python3 scripts/netkit_ctl.py remove <domain1> [domain2 ...]
