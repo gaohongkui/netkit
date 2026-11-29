@@ -40,8 +40,11 @@ netkit/
 │   └── override.yaml         # 🤖 独立版 Mihomo YAML 全局扩展覆写（无 JS 覆写环境时备用）
 ├── assets/
 │   └── icons/                # ✍️ 自定义图标资源预留目录
+├── skills/
+│   └── netkit/SKILL.md       # 🤖 Agent Skill（支持通过 Claude Code / Codex 自然语言维护本仓）
 └── scripts/
     ├── build.py              # 规则校验器 + Loon 插件编译器 + 内网豁免同步器
+    ├── netkit_ctl.py         # 规则增删查迁 CLI 工具（自动去重提取域名并触发构建）
     └── http/                 # ✍️ 跨平台 HTTP 请求/响应脚本预留目录
 ```
 
@@ -107,7 +110,33 @@ netkit/
 
 ## 四、日常维护步骤（以后加规则怎么改？）
 
-平时无论是本地 Git 提交，还是**手机/电脑直接打开 GitHub 网页点铅笔图标在线编辑**，都只需要改动 `ruleset/*.list`：
+### 方式 A：直接跟 AI Agent 对话维护（最推荐，零心智负担）
+
+本仓库内置了符合 [Agent Skills](https://agentskills.io) 标准的 [`skills/netkit/SKILL.md`](skills/netkit/SKILL.md)。新设备可通过以下命令一键安装该技能：
+
+```bash
+npx skills add gaohongkui/netkit
+```
+
+安装后在任意目录打开 Claude Code / Codex，直接说自然语言即可全自动完成「关联域名补全 → 查重写入 → 编译 `.lpx` 与 Fake-IP 豁免 → Git Push」：
+- *“帮我把 Gemini 加到 netkit 的 AI 规则里”*
+- *“让 linear.app 走美区”*
+- *“把 muse.ai 从日区移到美区”*
+
+也可以在本地使用内置 CLI 快速操作：
+```bash
+python3 scripts/netkit_ctl.py list
+python3 scripts/netkit_ctl.py search notion
+python3 scripts/netkit_ctl.py add ai https://www.perplexity.ai -c "Perplexity"
+python3 scripts/netkit_ctl.py move arc.net --to ai
+python3 scripts/netkit_ctl.py remove muse.ai
+```
+
+---
+
+### 方式 B：GitHub 网页或本地直接改 `.list` 文件
+
+平时也可以直接打开 GitHub 网页点铅笔图标在线编辑 `ruleset/*.list`：
 
 ```ini
 # 示例：打开 ruleset/ai.list 新增一行
