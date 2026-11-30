@@ -8,3 +8,8 @@
 DOMAIN-SUFFIX, arc.net, PROXY
 DOMAIN-SUFFIX, thebrowser.company, PROXY
 DOMAIN-SUFFIX, diabrowser.com, PROXY
+DOMAIN-SUFFIX, diabrowser.engineering, PROXY
+DOMAIN-SUFFIX, browserinternal.com, PROXY
+DOMAIN-SUFFIX, atlassian.com, PROXY
+DOMAIN-SUFFIX, atl-paas.net, PROXY
+DOMAIN-SUFFIX, launchdarkly.com, PROXY

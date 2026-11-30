@@ -4,3 +4,10 @@
 DOMAIN-SUFFIX,arc.net
 DOMAIN-SUFFIX,thebrowser.company
 DOMAIN-SUFFIX,diabrowser.com
+
+# === Dia Browser 登录与后端服务（含 Atlassian SSO 鉴权与特性开关） ===
+DOMAIN-SUFFIX,diabrowser.engineering
+DOMAIN-SUFFIX,browserinternal.com
+DOMAIN-SUFFIX,atlassian.com
+DOMAIN-SUFFIX,atl-paas.net
+DOMAIN-SUFFIX,launchdarkly.com
