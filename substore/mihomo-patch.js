@@ -22,6 +22,7 @@
 const WORK_DIRECT_DOMAINS = [
   "mt",
   "sankuai.com",
+  "sankuai.info",
   "meituan.com",
   "meituan.net",
   "neixin.cn",

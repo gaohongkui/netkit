@@ -13,7 +13,7 @@
 
 | 图标 | 数据源文件 | Mihomo 面板分组 | Loon 原生插件 | 默认行为与用途 |
 | :---: | :--- | :--- | :--- | :--- |
-| <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png" width="28" /> | [`ruleset/work-direct.list`](ruleset/work-direct.list) | 直接走 `DIRECT` + 自动注入 `fake-ip-filter` | [`work-direct.lpx`](loon/plugins/work-direct.lpx) | 大厂办公与企业内网域名直连，联动系统 DNS 与 Fake-IP 豁免 |
+| <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png" width="28" /> | [`ruleset/work-direct.list`](ruleset/work-direct.list) | 直接走 `DIRECT` + 自动注入 `fake-ip-filter` | [`work-direct.lpx`](loon/plugins/work-direct.lpx) | 大厂办公与企业内网直连，联动系统 DNS、Fake-IP (`real-ip`) 与企业网段 TUN/代理豁免 |
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Direct.png" width="28" /> | [`ruleset/direct.list`](ruleset/direct.list) | **`✦ 个人直连`** | [`my-direct.lpx`](loon/plugins/my-direct.lpx) | 个人补充直连（防公共规则误伤，Mihomo 面板支持临时切代理） |
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png" width="28" /> | [`ruleset/ai.list`](ruleset/ai.list) | **`✦ 个人AI`** | [`my-ai.lpx`](loon/plugins/my-ai.lpx) | Notion / Claude / ChatGPT / Cursor 等效率工具（默认美区，可面板一键切新加坡/日本） |
 | <img src="https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png" width="28" /> | [`ruleset/us.list`](ruleset/us.list) | **`✦ 个人美区`** | [`my-us.lpx`](loon/plugins/my-us.lpx) | 零散锁美区长尾网站桶（如 `arc.net`） |

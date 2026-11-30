@@ -40,7 +40,7 @@ allowed-tools: Read Write Edit Bash
 
 | 分流桶参数 | 对应文件 | 适用场景与特殊联动 |
 | :--- | :--- | :--- |
-| `work` | `ruleset/work-direct.list` | **企业办公与内网域名**（如飞书、企微、公司内部后缀）。除 `DIRECT` 外，`build.py` 会**自动将其注入 Loon `[Host] server:system` 及 Mihomo `dns.fake-ip-filter` + `sniffer.skip-domain`**，防止 Fake-IP 劫持内网解析。 |
+| `work` | `ruleset/work-direct.list` | **企业办公与内网域名/网段**（如飞书、企微、公司内部后缀与企业借用网段）。除 `DIRECT` 外，`build.py` 会**自动将其注入 Loon `[General] real-ip / skip-proxy / bypass-tun`、`[Host] server:system` 及 Mihomo `dns.fake-ip-filter` + `sniffer.skip-domain`**，防止 Fake-IP 与 TUN 劫持企业 VPN 与内网解析。 |
 | `direct` | `ruleset/direct.list` | **普通直连**（被公共 GFW/AI 规则误伤的国内网站、PT、联机游戏等，不需要系统 DNS 强绑定的放这里）。 |
 | `ai` | `ruleset/ai.list` | **AI 与效率生产力工具**（Notion、Claude、ChatGPT、Gemini、Cursor、Perplexity 等）。Mihomo 端对应 `✦ 个人AI` 面板组，方便用户一键整体切地区。 |
 | `us` | `ruleset/us.list` | **锁美区长尾桶**（零散需要固定走美国节点的网站/App）。 |

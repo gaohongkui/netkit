@@ -37,7 +37,7 @@ PLUGIN_SPECS = [
         "source": "work-direct.list",
         "output": "work-direct.lpx",
         "name": "Netkit - 办公与内网直连",
-        "desc": "国内大厂办公与内网域名强制 DIRECT 直连，并联动系统 DNS 解析豁免（自动同步自 GitHub）",
+        "desc": "国内大厂办公与内网直连，联动系统 DNS、Fake-IP (real-ip) 及企业网段 TUN/代理豁免（自动同步自 GitHub）",
         "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png",
         "policy": "DIRECT",
         "emit_system_host": True,
@@ -152,19 +152,45 @@ def render_loon_plugin(spec: dict, entries: list[RuleEntry]) -> str:
     ]
 
     if spec["emit_system_host"]:
+        real_ip_items: list[str] = []
+        seen_real_ips: set[str] = set()
+        bypass_cidrs: list[str] = []
+        seen_cidrs: set[str] = set()
         host_lines: list[str] = []
         seen_hosts: set[str] = set()
+
         for entry in entries:
             if entry.rule_type == "DOMAIN":
                 for h in (entry.value,):
+                    if h not in seen_real_ips:
+                        seen_real_ips.add(h)
+                        real_ip_items.append(h)
                     if h not in seen_hosts:
                         seen_hosts.add(h)
                         host_lines.append(f"{h} = server:system")
             elif entry.rule_type == "DOMAIN-SUFFIX":
                 for h in (entry.value, f"*.{entry.value}"):
+                    if h not in seen_real_ips:
+                        seen_real_ips.add(h)
+                        real_ip_items.append(h)
                     if h not in seen_hosts:
                         seen_hosts.add(h)
                         host_lines.append(f"{h} = server:system")
+            elif entry.rule_type == "IP-CIDR":
+                if entry.value not in seen_cidrs:
+                    seen_cidrs.add(entry.value)
+                    bypass_cidrs.append(entry.value)
+
+        if bypass_cidrs or real_ip_items:
+            lines.append("[General]")
+            if bypass_cidrs:
+                cidr_str = ", ".join(bypass_cidrs)
+                lines.append(f"skip-proxy = {cidr_str}")
+                lines.append(f"bypass-tun = {cidr_str}")
+            if real_ip_items:
+                lines.append(f"real-ip = {', '.join(real_ip_items)}")
+            lines.append("")
+
         if host_lines:
             lines.append("[Host]")
             lines.extend(host_lines)
@@ -177,16 +203,16 @@ def render_loon_plugin(spec: dict, entries: list[RuleEntry]) -> str:
     return "\n".join(lines)
 
 
-def sync_work_domains_to_substore_js(work_entries: list[RuleEntry]) -> None:
-    if not SUBSTORE_JS.exists():
-        return
-
+def sync_work_domains_to_substore_js(work_entries: list[RuleEntry]) -> int:
     domains: list[str] = []
     seen: set[str] = set()
     for entry in work_entries:
         if entry.rule_type in {"DOMAIN", "DOMAIN-SUFFIX"} and entry.value not in seen:
             seen.add(entry.value)
             domains.append(entry.value)
+
+    if not SUBSTORE_JS.exists():
+        return len(domains)
 
     rendered_block = ["// AUTO-GENERATED WORK-DIRECT-DOMAINS START", "const WORK_DIRECT_DOMAINS = ["]
     for d in domains:
@@ -205,6 +231,7 @@ def sync_work_domains_to_substore_js(work_entries: list[RuleEntry]) -> None:
 
     updated = pattern.sub(replacement, js_text, count=1)
     SUBSTORE_JS.write_text(updated, encoding="utf-8")
+    return len(domains)
 
 
 def render_standalone_mihomo_override(work_entries: list[RuleEntry]) -> str:
@@ -387,8 +414,8 @@ def main() -> int:
         out_path.write_text(plugin_text, encoding="utf-8")
         print(f"[OK] {src.name} ({len(entries)} 条规则) -> loon/plugins/{out_path.name}")
 
-    sync_work_domains_to_substore_js(work_entries)
-    print(f"[OK] 已同步 {len(work_entries)} 条办公内网域名至 substore/mihomo-patch.js")
+    synced_domains = sync_work_domains_to_substore_js(work_entries)
+    print(f"[OK] 已同步 {synced_domains} 条办公内网域名至 substore/mihomo-patch.js")
 
     MIHOMO_OVERRIDE.write_text(render_standalone_mihomo_override(work_entries), encoding="utf-8")
     print("[OK] 已生成独立覆写文件 mihomo/override.yaml")

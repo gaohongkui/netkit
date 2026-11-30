@@ -1,13 +1,15 @@
 # 办公与内网直连规则（单点维护）
 # 说明：
-# 1. 此文件内的域名不仅会强制走 DIRECT 直连
+# 1. 此文件内的域名与企业内网段强制走 DIRECT 直连
 # 2. 构建脚本还会自动将其同步至：
-#    - Loon 插件 [Host]（强制使用系统 DNS 解析，保障公司 VPN / 内网解析正常）
+#    - Loon 插件 [General]（域名注入 real-ip 防 Fake-IP 劫持；IP-CIDR 注入 skip-proxy 与 bypass-tun 绕过系统代理与 TUN 虚拟网卡，保障与企业 VPN 共存）
+#    - Loon 插件 [Host]（域名强制使用 server:system 系统 DNS 解析）
 #    - Mihomo / Sub-Store 的 dns.fake-ip-filter 与 sniffer.skip-domain（防止 Fake-IP 劫持内网域名）
 
 # === 美团 / 三快 ===
 DOMAIN-SUFFIX,mt
 DOMAIN-SUFFIX,sankuai.com
+DOMAIN-SUFFIX,sankuai.info
 DOMAIN-SUFFIX,meituan.com
 DOMAIN-SUFFIX,meituan.net
 DOMAIN-SUFFIX,neixin.cn
@@ -35,3 +37,6 @@ DOMAIN-SUFFIX,antfin-inc.com
 DOMAIN-SUFFIX,aliyun-inc.com
 DOMAIN-SUFFIX,alibabacorp.com
 DOMAIN-SUFFIX,dingtalk.com
+
+# === 企业内网借用网段（配合企业 VPN 路由下发与 TUN 豁免） ===
+IP-CIDR,11.0.0.0/8,no-resolve

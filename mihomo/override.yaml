@@ -148,6 +148,7 @@ dns:
   fake-ip-filter+:
     - "+.mt"
     - "+.sankuai.com"
+    - "+.sankuai.info"
     - "+.meituan.com"
     - "+.meituan.net"
     - "+.neixin.cn"

@@ -1,14 +1,21 @@
 #!name=Netkit - 办公与内网直连
-#!desc=国内大厂办公与内网域名强制 DIRECT 直连，并联动系统 DNS 解析豁免（自动同步自 GitHub）
+#!desc=国内大厂办公与内网直连，联动系统 DNS、Fake-IP (real-ip) 及企业网段 TUN/代理豁免（自动同步自 GitHub）
 #!author=gaohongkui
 #!homepage=https://github.com/gaohongkui/netkit
 #!icon=https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Server.png
+
+[General]
+skip-proxy = 11.0.0.0/8
+bypass-tun = 11.0.0.0/8
+real-ip = mt, *.mt, sankuai.com, *.sankuai.com, sankuai.info, *.sankuai.info, meituan.com, *.meituan.com, meituan.net, *.meituan.net, neixin.cn, *.neixin.cn, dianping.com, *.dianping.com, dpfile.com, *.dpfile.com, byted.org, *.byted.org, bytedance.net, *.bytedance.net, bytedance.com, *.bytedance.com, feishu.cn, *.feishu.cn, feishucdn.com, *.feishucdn.com, larkoffice.com, *.larkoffice.com, oa.com, *.oa.com, woa.com, *.woa.com, tencent.com, *.tencent.com, wecom.work, *.wecom.work, work.weixin.qq.com, *.work.weixin.qq.com, alibaba-inc.com, *.alibaba-inc.com, antfin-inc.com, *.antfin-inc.com, aliyun-inc.com, *.aliyun-inc.com, alibabacorp.com, *.alibabacorp.com, dingtalk.com, *.dingtalk.com
 
 [Host]
 mt = server:system
 *.mt = server:system
 sankuai.com = server:system
 *.sankuai.com = server:system
+sankuai.info = server:system
+*.sankuai.info = server:system
 meituan.com = server:system
 *.meituan.com = server:system
 meituan.net = server:system
@@ -55,6 +62,7 @@ dingtalk.com = server:system
 [Rule]
 DOMAIN-SUFFIX, mt, DIRECT
 DOMAIN-SUFFIX, sankuai.com, DIRECT
+DOMAIN-SUFFIX, sankuai.info, DIRECT
 DOMAIN-SUFFIX, meituan.com, DIRECT
 DOMAIN-SUFFIX, meituan.net, DIRECT
 DOMAIN-SUFFIX, neixin.cn, DIRECT
@@ -76,3 +84,4 @@ DOMAIN-SUFFIX, antfin-inc.com, DIRECT
 DOMAIN-SUFFIX, aliyun-inc.com, DIRECT
 DOMAIN-SUFFIX, alibabacorp.com, DIRECT
 DOMAIN-SUFFIX, dingtalk.com, DIRECT
+IP-CIDR, 11.0.0.0/8, DIRECT, no-resolve
