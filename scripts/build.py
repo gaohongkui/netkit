@@ -245,6 +245,16 @@ def render_standalone_mihomo_override(work_entries: list[RuleEntry]) -> str:
 
     fake_ip_yaml = "\n".join(fake_ip_lines) if fake_ip_lines else '    - "+.local"'
 
+    policy_lines = ['    "geosite:cn,private":', '      - https://dns.alidns.com/dns-query', '      - https://doh.pub/dns-query']
+    seen_policy = set()
+    for entry in work_entries:
+        if entry.rule_type in {"DOMAIN", "DOMAIN-SUFFIX"} and entry.value not in seen_policy:
+            seen_policy.add(entry.value)
+            policy_lines.append(f'    "+.{entry.value}":')
+            policy_lines.append('      - https://dns.alidns.com/dns-query')
+            policy_lines.append('      - https://doh.pub/dns-query')
+    policy_yaml = "\n".join(policy_lines)
+
     return f"""# Netkit — 独立版 Mihomo 全局扩展覆写配置（自动生成，勿手改）
 # 适用场景：不经过 Sub-Store，直接在 Clash Verge Rev / Mihomo Party / FlClash 中挂载任意原始机场订阅时使用。
 # （注：若使用 Sub-Store 或支持 JS 覆写的客户端，优先推荐使用 substore/mihomo-patch.js，可自动融合现有底包分组）
@@ -392,6 +402,25 @@ rule-providers:
     path: ./ruleset/netkit-hk.list
 
 dns:
+  enable: true
+  ipv6: false
+  prefer-h3: false
+  enhanced-mode: fake-ip
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver:
+    - "https://dns.cloudflare.com/dns-query#🇭🇰 香港自动"
+    - "https://dns.google/dns-query#🇭🇰 香港自动"
+  nameserver-policy:
+{policy_yaml}
   fake-ip-filter+:
 {fake_ip_yaml}
 """

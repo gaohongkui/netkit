@@ -14,6 +14,7 @@
  * - us:     「✦ 个人美区」默认指向的策略组（不传则自动嗅探美国组）
  * - jp:     「✦ 个人日区」默认指向的策略组（不传则自动嗅探日本组）
  * - hk:     「✦ 个人港区」默认指向的策略组（不传则自动嗅探香港组）
+ * - dns:    DNS 覆写策略，默认开启现代原生分流 DNS（传 "keep" 或 "off" 则保留底包原有上游 DNS）
  */
 
 "use strict";
@@ -61,6 +62,21 @@ const ANY_REGION_GROUP_RE =
 
 const GENERAL_ENTRY_GROUP_RE =
   /^(?:选择代理|节点选择|手动选择|手动切换|自动选择|自动测速|故障转移|低倍率.*|省流.*|全球节点|Proxy|PROXY|Auto|Fallback)$/i;
+
+const PRIMARY_PROXY_GROUP_RE =
+  /^(?:选择代理|节点选择|🚀\s*节点选择|代理模式|默认代理|全球节点|Proxy|PROXY)$/i;
+
+const DOMESTIC_BOOTSTRAP_DNS = ["223.5.5.5", "119.29.29.29"];
+
+const DOMESTIC_DOH_DNS = [
+  "https://dns.alidns.com/dns-query",
+  "https://doh.pub/dns-query",
+];
+
+const REMOTE_DOH_ENDPOINTS = [
+  "https://dns.cloudflare.com/dns-query",
+  "https://dns.google/dns-query",
+];
 
 const AI_GROUP_RE = /(?:^AI|AI\s*服务|OpenAI|ChatGPT|Claude)/i;
 
@@ -184,20 +200,41 @@ function collectSwitchableCandidates(proxyGroups, synthesizedGroups) {
   };
 }
 
+function resolvePrimaryProxyGroup(baseGroups, fallbackGroup) {
+  const exact = baseGroups.find((g) => g && g.name && PRIMARY_PROXY_GROUP_RE.test(g.name.trim()));
+  if (exact) {
+    return exact.name;
+  }
+
+  const genericSelect = baseGroups.find(
+    (g) =>
+      g &&
+      g.name &&
+      g.type === "select" &&
+      !/^(?:GLOBAL|DIRECT|REJECT|Final)$/i.test(g.name) &&
+      !/直连|广告|拦截|兜底|漏网/i.test(g.name)
+  );
+  if (genericSelect) {
+    return genericSelect.name;
+  }
+
+  return fallbackGroup || "";
+}
+
 function injectWorkDirectDnsProtection(config) {
   if (!WORK_DIRECT_DOMAINS.length) return;
 
+  config.dns = config.dns && typeof config.dns === "object" ? config.dns : {};
+
   // 1. 注入 dns.fake-ip-filter，防止 Fake-IP 劫持公司内网与办公域名
-  if (config.dns && typeof config.dns === "object") {
-    const existingFilter = Array.isArray(config.dns["fake-ip-filter"])
-      ? config.dns["fake-ip-filter"]
-      : [];
-    const workWildcards = [];
-    for (const domain of WORK_DIRECT_DOMAINS) {
-      workWildcards.push(`+.${domain}`);
-    }
-    config.dns["fake-ip-filter"] = uniqueList([...workWildcards, ...existingFilter]);
+  const existingFilter = Array.isArray(config.dns["fake-ip-filter"])
+    ? config.dns["fake-ip-filter"]
+    : [];
+  const workWildcards = [];
+  for (const domain of WORK_DIRECT_DOMAINS) {
+    workWildcards.push(`+.${domain}`);
   }
+  config.dns["fake-ip-filter"] = uniqueList([...workWildcards, ...existingFilter]);
 
   // 2. 注入 sniffer.skip-domain，避免嗅探干扰企业内网长连接/专有协议
   if (config.sniffer && typeof config.sniffer === "object") {
@@ -207,6 +244,55 @@ function injectWorkDirectDnsProtection(config) {
     const skipEntries = WORK_DIRECT_DOMAINS.map((domain) => `+.${domain}`);
     config.sniffer["skip-domain"] = uniqueList([...existingSkip, ...skipEntries]);
   }
+}
+
+/**
+ * 现代 Mihomo 解耦原生分流 DNS（同时兼容 Fake-IP 与 Redir-Host 真实 IP 模式）：
+ * - default-nameserver:      纯 IP 引导解析加密 DoH 域名自身
+ * - proxy-server-nameserver: 机场节点入口域名专用国内 DoH，避免节点解析死锁
+ * - direct-nameserver:       DIRECT 直连出口专用国内 DoH，保证同省 CDN
+ * - nameserver-policy:       geosite:cn,private 与办公内网域名直走国内 DoH（兼顾非 Fake-IP 模式）
+ * - nameserver:              其余未知/海外域名经主代理组加密查询海外 DoH（零污染、零撞墙超时）
+ * - 移除旧时代 fallback 盲发陪跑与软路由易回环的裸 system
+ */
+function configureModernDecoupledDns(config, args, proxyGroupForDns) {
+  const dnsMode = String(args.dns || "modern").trim().toLowerCase();
+  if (dnsMode === "keep" || dnsMode === "off") {
+    return;
+  }
+
+  config.dns = config.dns && typeof config.dns === "object" ? config.dns : {};
+  const dns = config.dns;
+
+  dns.enable = dns.enable !== false;
+  dns.ipv6 = Boolean(dns.ipv6);
+  dns["prefer-h3"] = false;
+  dns["enhanced-mode"] = dns["enhanced-mode"] || "fake-ip";
+  dns["respect-rules"] = true;
+
+  dns["default-nameserver"] = [...DOMESTIC_BOOTSTRAP_DNS];
+  dns["proxy-server-nameserver"] = [...DOMESTIC_DOH_DNS];
+  dns["direct-nameserver"] = [...DOMESTIC_DOH_DNS];
+  dns.nameserver = REMOTE_DOH_ENDPOINTS.map((url) =>
+    proxyGroupForDns ? `${url}#${proxyGroupForDns}` : url
+  );
+
+  delete dns.fallback;
+  delete dns["fallback-filter"];
+
+  const existingPolicy =
+    dns["nameserver-policy"] && typeof dns["nameserver-policy"] === "object" && !Array.isArray(dns["nameserver-policy"])
+      ? { ...dns["nameserver-policy"] }
+      : {};
+
+  const policy = {
+    ...existingPolicy,
+    "geosite:cn,private": [...DOMESTIC_DOH_DNS],
+  };
+  for (const domain of WORK_DIRECT_DOMAINS) {
+    policy[`+.${domain}`] = [...DOMESTIC_DOH_DNS];
+  }
+  dns["nameserver-policy"] = policy;
 }
 
 function main(config) {
@@ -348,8 +434,10 @@ function main(config) {
     ...cleanedRules.slice(insertRuleIdx),
   ];
 
-  // 同步办公内网域名的 Fake-IP 豁免与嗅探跳过
+  // 同步办公内网域名的 Fake-IP 豁免、嗅探跳过与现代原生分流 DNS
   injectWorkDirectDnsProtection(config);
+  const primaryProxyGroup = resolvePrimaryProxyGroup(baseGroups, defaultHK || defaultUS);
+  configureModernDecoupledDns(config, args, primaryProxyGroup);
 
   return config;
 }
