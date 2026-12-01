@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 772" width="1120" height="772" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Netkit 跨平台网络分流架构：家庭主旁解耦 + 移动办公企业 VPN 共存</title>
+  <desc id="arch-desc">展示 Netkit 单一配置真相源与 Sub-Store 三级叠加、家庭主路由 iKuai 与 OpenWrt/OpenClash 旁路由三层解耦、macOS/iOS Loon 与 Cisco AnyConnect 企业 VPN 零冲突共存以及三路上游出口平面。</desc>
+
+  <style>
+    :root {
+      --canvas-bg: #ffffff;
+      --canvas-border: #d0d7de;
+      --header-bg: #f6f8fa;
+      --header-border: #d8dee4;
+      --node-bg: #ffffff;
+      --node-border: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-mono: #1e293b;
+
+      --zone-purple-bg: rgba(124, 58, 237, 0.055);
+      --zone-purple-stroke: rgba(124, 58, 237, 0.38);
+      --zone-green-bg: rgba(5, 150, 105, 0.055);
+      --zone-green-stroke: rgba(5, 150, 105, 0.38);
+      --zone-blue-bg: rgba(37, 99, 235, 0.055);
+      --zone-blue-stroke: rgba(37, 99, 235, 0.38);
+      --zone-amber-bg: rgba(217, 119, 6, 0.055);
+      --zone-amber-stroke: rgba(217, 119, 6, 0.38);
+
+      --accent-purple: #7c3aed;
+      --accent-green: #059669;
+      --accent-blue: #2563eb;
+      --accent-amber: #d97706;
+
+      --text-purple: #6d28d9;
+      --text-green: #047857;
+      --text-blue: #1d4ed8;
+      --text-amber: #b45309;
+
+      --badge-bg: rgba(5, 150, 105, 0.1);
+      --badge-border: rgba(5, 150, 105, 0.32);
+      --pill-bg: #f8fafc;
+      --pill-border: #cbd5e1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas-bg: #0d1117;
+        --canvas-border: #30363d;
+        --header-bg: #161b22;
+        --header-border: #30363d;
+        --node-bg: #0f172a;
+        --node-border: #334155;
+
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-mono: #e2e8f0;
+
+        --zone-purple-bg: rgba(139, 92, 246, 0.085);
+        --zone-purple-stroke: rgba(167, 139, 250, 0.42);
+        --zone-green-bg: rgba(16, 185, 129, 0.075);
+        --zone-green-stroke: rgba(52, 211, 153, 0.40);
+        --zone-blue-bg: rgba(59, 130, 246, 0.075);
+        --zone-blue-stroke: rgba(96, 165, 250, 0.40);
+        --zone-amber-bg: rgba(245, 158, 11, 0.075);
+        --zone-amber-stroke: rgba(251, 191, 36, 0.40);
+
+        --accent-purple: #8b5cf6;
+        --accent-green: #10b981;
+        --accent-blue: #3b82f6;
+        --accent-amber: #f59e0b;
+
+        --text-purple: #c4b5fd;
+        --text-green: #34d399;
+        --text-blue: #60a5fa;
+        --text-amber: #fbbf24;
+
+        --badge-bg: rgba(16, 185, 129, 0.16);
+        --badge-border: rgba(52, 211, 153, 0.38);
+        --pill-bg: #1e293b;
+        --pill-border: #475569;
+      }
+    }
+
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+
+    .canvas { fill: var(--canvas-bg); stroke: var(--canvas-border); stroke-width: 1.2; }
+    .header-box { fill: var(--header-bg); stroke: var(--header-border); stroke-width: 1; }
+
+    .zone-netkit { fill: var(--zone-purple-bg); stroke: var(--zone-purple-stroke); stroke-width: 1.4; }
+    .zone-home   { fill: var(--zone-green-bg);  stroke: var(--zone-green-stroke);  stroke-width: 1.4; }
+    .zone-office { fill: var(--zone-blue-bg);   stroke: var(--zone-blue-stroke);   stroke-width: 1.4; }
+    .zone-up     { fill: var(--zone-amber-bg);  stroke: var(--zone-amber-stroke);  stroke-width: 1.4; }
+
+    .node-box { fill: var(--node-bg); stroke: var(--node-border); stroke-width: 1.25; }
+    .accent-purple { stroke: var(--accent-purple); }
+    .accent-green  { stroke: var(--accent-green); }
+    .accent-blue   { stroke: var(--accent-blue); }
+    .accent-amber  { stroke: var(--accent-amber); }
+
+    .txt-h1       { fill: var(--text-primary); font-size: 16.5px; font-weight: 700; }
+    .txt-h1-sub   { fill: var(--text-secondary); font-size: 11.5px; }
+    .txt-zone     { fill: var(--text-primary); font-size: 13px; font-weight: 700; }
+    .txt-zone-sub { fill: var(--text-secondary); font-size: 10.8px; }
+    .txt-title    { fill: var(--text-primary); font-size: 12.2px; font-weight: 650; }
+    .txt-sub      { fill: var(--text-secondary); font-size: 10.6px; }
+    .txt-mono {
+      fill: var(--text-mono);
+      font-size: 10.2px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .txt-tag {
+      font-size: 10px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .txt-pill {
+      fill: var(--text-secondary);
+      font-size: 9.5px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .c-purple { fill: var(--text-purple); }
+    .c-green  { fill: var(--text-green); }
+    .c-blue   { fill: var(--text-blue); }
+    .c-amber  { fill: var(--text-amber); }
+
+    .badge-bg { fill: var(--badge-bg); stroke: var(--badge-border); stroke-width: 1; }
+    .pill-bg  { fill: var(--pill-bg); stroke: var(--pill-border); stroke-width: 1; }
+
+    .edge { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .edge-purple { stroke: var(--accent-purple); }
+    .edge-green  { stroke: var(--accent-green); }
+    .edge-blue   { stroke: var(--accent-blue); }
+    .edge-amber  { stroke: var(--accent-amber); }
+    .edge-dash   { stroke-dasharray: 5 4; }
+    .edge-flow {
+      stroke-dasharray: 7 5;
+      animation: dashmove 18s linear infinite;
+    }
+
+    .m-purple { fill: var(--accent-purple); }
+    .m-green  { fill: var(--accent-green); }
+    .m-blue   { fill: var(--accent-blue); }
+    .m-amber  { fill: var(--accent-amber); }
+
+    @keyframes dashmove {
+      to { stroke-dashoffset: -240; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .edge-flow { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="m-purple"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="m-green"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="m-blue"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="m-amber"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="1" y="1" width="1118" height="770" rx="14" class="canvas"/>
+
+  <!-- Header Banner -->
+  <rect x="20" y="16" width="1080" height="54" rx="10" class="header-box"/>
+  <text x="38" y="39" class="txt-h1">Netkit 跨平台网络分流架构：家庭主旁解耦 + 移动办公企业 VPN 共存</text>
+  <text x="38" y="57" class="txt-h1-sub">单一规则源自动编译双栈产物 · 主旁路由三层解耦高可用 · macOS / iOS 差异化协同企业 VPN 零冲突</text>
+  <rect x="920" y="29" width="162" height="26" rx="13" class="badge-bg"/>
+  <text x="1001" y="46" text-anchor="middle" class="txt-tag c-green">SINGLE SOURCE OF TRUTH</text>
+
+  <!-- ================= ZONE 1: NETKIT + SUB-STORE (TOP) ================= -->
+  <rect x="20" y="84" width="1080" height="104" rx="12" class="zone-netkit"/>
+  <text x="38" y="107" class="txt-zone">① 单一配置真相源：Netkit (GitHub) + Sub-Store 订阅编排</text>
+  <text x="478" y="107" class="txt-zone-sub">只改 ruleset/*.list 一处，自动编译 Loon / Mihomo 双栈产物并同步防污染豁免</text>
+
+  <rect x="38" y="118" width="312" height="57" rx="8" class="node-box accent-purple"/>
+  <text x="54" y="139" class="txt-title">ruleset/*.list（唯一手改数据源）</text>
+  <text x="54" y="158" class="txt-mono">work-direct | direct | ai | us | jp | hk</text>
+
+  <rect x="394" y="118" width="332" height="57" rx="8" class="node-box accent-purple"/>
+  <text x="410" y="139" class="txt-title">scripts/build.py 自动编译与豁免注入</text>
+  <text x="410" y="158" class="txt-sub">生成 .lpx + 注入 real-ip / bypass-tun / fake-ip-filter</text>
+
+  <rect x="770" y="118" width="312" height="57" rx="8" class="node-box accent-purple"/>
+  <text x="786" y="139" class="txt-title">Sub-Store 三级叠加编排</text>
+  <text x="786" y="158" class="txt-mono">rename.js → override-rules → mihomo-patch.js</text>
+
+  <path d="M 350 146 L 392 146" class="edge edge-purple" marker-end="url(#arr-purple)"/>
+  <path d="M 726 146 L 768 146" class="edge edge-purple" marker-end="url(#arr-purple)"/>
+
+  <!-- ================= ZONE 2: HOME LAN (LEFT) ================= -->
+  <rect x="20" y="234" width="522" height="370" rx="12" class="zone-home"/>
+  <text x="38" y="258" class="txt-zone">② 家庭局域网：主旁路由三层解耦架构</text>
+  <text x="38" y="275" class="txt-zone-sub">ISP 双栈宽带 · 按需分流 · 旁路由升级或重启全屋基础网络零感知</text>
+
+  <!-- Primary Router iKuai -->
+  <rect x="38" y="288" width="234" height="114" rx="8" class="node-box accent-green"/>
+  <text x="52" y="310" class="txt-title">主路由 iKuai (192.168.x.1)</text>
+  <text x="52" y="329" class="txt-sub">• PPPoE 拨号 &amp; IPv4/IPv6 双栈下发</text>
+  <text x="52" y="347" class="txt-sub">• 全屋默认 DHCP 网关与端口防火墙</text>
+  <text x="52" y="365" class="txt-mono c-green">• 独立 AdGuardHome 去广告与解析</text>
+  <text x="52" y="383" class="txt-sub">• 保障家人与 IoT 设备 7×24 纯净直连</text>
+
+  <!-- Bypass Router OpenWrt / iStoreOS -->
+  <rect x="292" y="288" width="232" height="114" rx="8" class="node-box accent-green"/>
+  <text x="306" y="310" class="txt-title">单臂旁路由 OpenWrt / iStoreOS (.2)</text>
+  <text x="306" y="329" class="txt-sub">• OpenClash 纯透明网关 (Mihomo)</text>
+  <text x="306" y="347" class="txt-sub">• 原生分流 DNS：国内/海外加密 DoH</text>
+  <text x="306" y="365" class="txt-mono c-green">• 兼容 Fake-IP 与 Redir-Host 双模式</text>
+  <text x="306" y="383" class="txt-sub">• 停用冗余 DNS 组件，收敛单一链路</text>
+
+  <!-- Regular Family / IoT Devices -->
+  <rect x="38" y="432" width="234" height="86" rx="8" class="node-box"/>
+  <text x="52" y="454" class="txt-title">普通家庭设备 / 电视 / IoT</text>
+  <text x="52" y="472" class="txt-sub">网关 → (.1) | DNS → AdGuardHome</text>
+  <text x="52" y="490" class="txt-sub">直连国内 CDN · 去广告 · 零代理副作用</text>
+  <text x="52" y="507" class="txt-tag c-green">软路由升级 / 重启完全不断网</text>
+
+  <!-- Proxy-routed Home Terminals -->
+  <rect x="292" y="432" width="232" height="86" rx="8" class="node-box accent-green"/>
+  <text x="306" y="454" class="txt-title">桌面主机 / Apple TV / 需分流终端</text>
+  <text x="306" y="472" class="txt-sub">网关 &amp; DNS → 旁路由 (.2)</text>
+  <text x="306" y="490" class="txt-sub">免装客户端享透明分流 (✦AI/美/日/港)</text>
+  <text x="306" y="507" class="txt-tag c-purple">控制面板一键切换分组地区</text>
+
+  <!-- Home Wi-Fi SSID Awareness -->
+  <rect x="38" y="532" width="486" height="58" rx="8" class="node-box"/>
+  <text x="54" y="554" class="txt-title">家庭 Wi-Fi 自适应衔接（SSID 感知）</text>
+  <text x="54" y="574" class="txt-sub">移动终端连入家庭 Wi-Fi 时自动协同系统 DNS 与本地直连策略，避免双重代理减速</text>
+
+  <!-- Zone 2 Internal Arrows -->
+  <path d="M 155 432 L 155 404" class="edge edge-green" marker-end="url(#arr-green)"/>
+  <path d="M 408 432 L 408 404" class="edge edge-green" marker-end="url(#arr-green)"/>
+  <path d="M 292 345 L 274 345" class="edge edge-green edge-dash" marker-end="url(#arr-green)"/>
+
+  <!-- ================= ZONE 3: MOBILE / OFFICE (RIGHT) ================= -->
+  <rect x="578" y="234" width="522" height="370" rx="12" class="zone-office"/>
+  <text x="596" y="258" class="txt-zone">③ 移动办公终端：Loon + 企业 VPN (AnyConnect) 零冲突共存</text>
+  <text x="596" y="275" class="txt-zone-sub">设备级独立网络模式（iCloud 同步配置与插件，不同步 TUN 模式开关）</text>
+
+  <!-- Loon macOS -->
+  <rect x="596" y="288" width="242" height="148" rx="8" class="node-box accent-blue"/>
+  <text x="610" y="310" class="txt-title">macOS 端 Loon（办公主力本）</text>
+  <text x="610" y="329" class="txt-mono c-blue">HTTP Proxy &amp; TUN + 不作为默认路由</text>
+  <text x="610" y="348" class="txt-sub">• 保留物理网卡 en0 为主默认路由</text>
+  <text x="610" y="366" class="txt-sub">• work-direct.lpx 自动注入 [General]：</text>
+  <text x="618" y="384" class="txt-mono">· real-ip (防 Fake-IP 劫持内网)</text>
+  <text x="618" y="401" class="txt-mono">· skip-proxy &amp; bypass-tun (企业段)</text>
+  <text x="618" y="419" class="txt-mono">· [Host] 内网后缀 → server:system</text>
+
+  <!-- Cisco AnyConnect -->
+  <rect x="850" y="288" width="232" height="148" rx="8" class="node-box accent-amber"/>
+  <text x="864" y="310" class="txt-title">企业 VPN（Cisco AnyConnect）</text>
+  <text x="864" y="329" class="txt-mono c-amber">utun0 · Split (LocalLan=false)</text>
+  <text x="864" y="348" class="txt-sub">• 校验 en0 主路由未被抢占 (防 code 27)</text>
+  <text x="864" y="366" class="txt-sub">• 精确接管企业私有与借用网段路由</text>
+  <text x="864" y="384" class="txt-sub">• 配合企业内网 DNS 解析内部域名</text>
+  <text x="864" y="402" class="txt-sub">• 非办公公网流量走物理网卡 en0 放行</text>
+
+  <!-- iOS Loon -->
+  <rect x="596" y="448" width="486" height="62" rx="8" class="node-box accent-blue"/>
+  <text x="612" y="470" class="txt-title">iOS 端 Loon（iPhone / iPad 随身移动）</text>
+  <text x="612" y="490" class="txt-sub">保持全量 <tspan class="txt-mono c-blue">TUN Only</tspan> 接管模式 · 通过 iCloud 实时共享同一份 Netkit 插件与分流策略</text>
+
+  <!-- macOS Three-Way Routing Result -->
+  <rect x="596" y="522" width="486" height="68" rx="8" class="node-box"/>
+  <text x="612" y="544" class="txt-title">macOS 三路流量精确分流闭环</text>
+  <text x="612" y="564" class="txt-sub">办公内网 → <tspan class="txt-mono c-amber">bypass-tun 直入 utun0</tspan>  |  国内服务 → <tspan class="txt-mono c-green">en0 直连</tspan></text>
+  <text x="612" y="580" class="txt-sub">海外 AI / 研发站点 → <tspan class="txt-mono c-blue">Loon 规则引擎按分组精确分流</tspan></text>
+
+  <!-- Cross-Zone Control Plane Connectors (two separated horizontal tracks in y=188..234 corridor) -->
+  <!-- Upper track: build.py → Loon (.lpx plugins) -->
+  <path d="M 432 175 L 432 200 L 568 200 L 568 362 L 594 362" class="edge edge-purple edge-dash" marker-end="url(#arr-purple)"/>
+  <rect x="448" y="191" width="100" height="18" rx="9" class="pill-bg"/>
+  <text x="498" y="203" text-anchor="middle" class="txt-pill c-purple">.lpx 插件直装</text>
+
+  <!-- Lower track: Sub-Store → OpenWrt/OpenClash (mihomo-patch.js) -->
+  <path d="M 926 175 L 926 220 L 552 220 L 552 345 L 526 345" class="edge edge-purple edge-dash" marker-end="url(#arr-purple)"/>
+  <rect x="742" y="211" width="126" height="18" rx="9" class="pill-bg"/>
+  <text x="805" y="223" text-anchor="middle" class="txt-pill c-purple">Mihomo 订阅下发</text>
+
+  <!-- ================= ZONE 4: UPSTREAM NETWORK PLANE (BOTTOM) ================= -->
+  <rect x="20" y="638" width="1080" height="114" rx="12" class="zone-up"/>
+  <text x="38" y="662" class="txt-zone">④ 上游出口与目标网络平面</text>
+  <text x="292" y="662" class="txt-zone-sub">家庭与移动办公双端汇聚至三类统一目标出口</text>
+
+  <rect x="38" y="676" width="332" height="60" rx="8" class="node-box accent-green"/>
+  <text x="54" y="699" class="txt-title">国内互联网 &amp; 运营商 CDN (DIRECT)</text>
+  <text x="54" y="719" class="txt-sub">主路由直出 / 阿里腾讯纯净 DoH 解析 · 满速低延迟</text>
+
+  <rect x="394" y="676" width="332" height="60" rx="8" class="node-box accent-blue"/>
+  <text x="410" y="699" class="txt-title">海外策略组节点池 (✦ 个人AI / 美 / 日 / 港)</text>
+  <text x="410" y="719" class="txt-sub">海外加密 DoH 防污染解析 · 跨端统一策略组出口</text>
+
+  <rect x="750" y="676" width="332" height="60" rx="8" class="node-box accent-amber"/>
+  <text x="766" y="699" class="txt-title">企业内网与研发集群 (Corporate Intranet)</text>
+  <text x="766" y="719" class="txt-sub">真实 IP 解析 (real-ip) + 绕过代理 TUN 直达内网专线</text>
+
+  <!-- Data Plane Flow Arrows (Zone 2 & Zone 3 → Zone 4) -->
+  <!-- Direct CN Flow -->
+  <path d="M 244 604 L 244 674" class="edge edge-green edge-flow" marker-end="url(#arr-green)"/>
+  <rect x="202" y="612" width="84" height="18" rx="9" class="pill-bg"/>
+  <text x="244" y="624" text-anchor="middle" class="txt-pill c-green">DIRECT 直出</text>
+
+  <!-- Overseas Proxy Pool Flow (Home OpenClash + Mobile Loon converge cleanly) -->
+  <path d="M 408 604 L 408 621 L 560 621 L 560 674" class="edge edge-blue edge-flow" marker-end="url(#arr-blue)"/>
+  <path d="M 710 604 L 710 621 L 560 621" class="edge edge-blue edge-flow"/>
+  <rect x="498" y="612" width="124" height="18" rx="9" class="pill-bg"/>
+  <text x="560" y="624" text-anchor="middle" class="txt-pill c-blue">双端统一代理分流</text>
+
+  <!-- Enterprise VPN Tunnel Flow -->
+  <path d="M 916 604 L 916 674" class="edge edge-amber edge-flow" marker-end="url(#arr-amber)"/>
+  <rect x="862" y="612" width="108" height="18" rx="9" class="pill-bg"/>
+  <text x="916" y="624" text-anchor="middle" class="txt-pill c-amber">utun0 内网专线</text>
+</svg>

@@ -5,6 +5,10 @@
 
 > **核心理念**：站在任意社区底包（如 `iKeLee`、`powerfullz`、`ACL4SSR`）的肩膀上，只维护属于自己的 5% 增量规则。**只改 `ruleset/*.list` 一处，全平台原生生效；换机场、换底包零代码改动，日常切地区直接在客户端面板点选即可。**
 
+![Netkit 跨平台网络分流架构](./assets/architecture.svg)
+
+> 完整拓扑源码（Mermaid）以及**家庭主旁路由三层解耦**、**现代原生分流 DNS 收敛**与 **macOS Loon + 企业 VPN（Cisco AnyConnect）零冲突共存**的设计原理，请查看 [架构设计说明 (`docs/architecture.md`)](docs/architecture.md)。
+
 ---
 
 ## 一、分组与插件一览（含内置图标）
@@ -41,7 +45,10 @@ netkit/
 ├── mihomo/
 │   └── override.yaml         # 🤖 独立版 Mihomo YAML 全局扩展覆写（无 JS 覆写环境时备用）
 ├── assets/
+│   ├── architecture.svg      # 🖼️ 跨平台网络分流架构图（自适应 GitHub 明暗双色主题）
 │   └── icons/                # ✍️ 自定义图标资源预留目录
+├── docs/
+│   └── architecture.md       # 📖 全链路架构设计说明（含 Mermaid 源码与核心原理解析）
 ├── skills/
 │   └── netkit/SKILL.md       # 🤖 Agent Skill（支持通过 Claude Code / Codex 自然语言维护本仓）
 └── scripts/
